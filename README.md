@@ -1,5 +1,8 @@
 # board-mcp
 
+[![CI](https://github.com/omercankaplan-bit/board-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/omercankaplan-bit/board-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Let Claude Code, Codex and Cursor build Arduino sketches, flash boards and read serial output through a local MCP server.
 
 Works with Arduino, ESP32 and RP2040 boards supported by your installed
@@ -63,9 +66,19 @@ instructions, update the core index, then use `search_cores` and `install_core`.
 Use `arduino-cli board listall` to find the exact fully qualified board name (FQBN).
 Different cores can support the same chip with different FQBNs.
 
+### Run from GitHub
+
+With Git installed, run:
+
+```sh
+uvx --from git+https://github.com/omercankaplan-bit/board-mcp board-mcp
+```
+
+PyPI release coming. The client examples below use GitHub directly.
+
 ### Run from a checkout
 
-Use this method before a PyPI release or when developing locally. In this repository:
+For local development, run these commands in the repository:
 
 ```sh
 uv sync --locked
@@ -78,21 +91,14 @@ The last command waits for MCP messages. For a client, use the absolute path to
 and pass no arguments. Alternatively use `uv --directory /absolute/path/to/board-mcp run board-mcp`
 with an explicit `BOARD_MCP_ROOT`.
 
-### Run from PyPI
-
-After publication, use `uvx board-mcp` or install the command into an active
-Python 3.11+ environment with `pip install board-mcp`. The client examples below
-assume a published package. For a pip installation, replace `uvx board-mcp`
-with the installed `board-mcp` executable.
-
 ### Claude Code
 
 Run from your project directory. The second example sets an explicit sketch root.
 Choose one registration.
 
 ```sh
-claude mcp add board-mcp -- uvx board-mcp
-claude mcp add --env BOARD_MCP_ROOT=/absolute/path/to/sketches board-mcp -- uvx board-mcp
+claude mcp add board-mcp -- uvx --from git+https://github.com/omercankaplan-bit/board-mcp board-mcp
+claude mcp add --env BOARD_MCP_ROOT=/absolute/path/to/sketches board-mcp -- uvx --from git+https://github.com/omercankaplan-bit/board-mcp board-mcp
 ```
 
 See [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp).
@@ -104,7 +110,7 @@ Add to `~/.codex/config.toml` for the [Codex CLI](https://developers.openai.com/
 ```toml
 [mcp_servers.board-mcp]
 command = "uvx"
-args = ["board-mcp"]
+args = ["--from", "git+https://github.com/omercankaplan-bit/board-mcp", "board-mcp"]
 tool_timeout_sec = 660
 
 [mcp_servers.board-mcp.env]
@@ -121,7 +127,7 @@ in `.cursor/mcp.json` for this project or `~/.cursor/mcp.json` globally.
   "mcpServers": {
     "board-mcp": {
       "command": "uvx",
-      "args": ["board-mcp"],
+      "args": ["--from", "git+https://github.com/omercankaplan-bit/board-mcp", "board-mcp"],
       "env": { "BOARD_MCP_ROOT": "/absolute/path/to/sketches" }
     }
   }
@@ -181,7 +187,7 @@ enabled and review every device action. See [SECURITY.md](SECURITY.md).
 - **Timeout** — The CLI budget is 45 seconds for discovery/search, 300 for
   compilation or library installation, 600 for core installation and 180 for
   flashing after a fresh build. Allow enough time in the client for the full call.
-- **No package found** — Use the checkout instructions until a release is on PyPI.
+- **No package found** — Check that Git is on your PATH and the command includes the full `--from git+...` argument.
 
 ## Contributing
 
