@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.omercankaplan-bit/board-mcp",
+  "title": "board-mcp",
+  "description": "An MCP server for Arduino CLI and bounded serial I/O",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/omercankaplan-bit/board-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "board-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BOARD_MCP_ROOT",
+          "description": "Existing directory for sketch creation, compilation, and uploads",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "filepath"
+        },
+        {
+          "name": "BOARD_MCP_ARDUINO_CLI",
+          "description": "Path to the arduino-cli executable without arguments",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "filepath"
+        }
+      ]
+    }
+  ]
+}
