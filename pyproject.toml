@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "board-mcp"
+version = "0.1.0"
+description = "An MCP server for Arduino CLI and bounded serial I/O"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ömer Can Kaplan" }]
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.12,<2", "pyserial>=3.5,<4"]
+keywords = ["arduino", "esp32", "rp2040", "mcp", "serial"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Embedded Systems",
+]
+
+[project.scripts]
+board-mcp = "board_mcp.server:main"
+
+[dependency-groups]
+dev = ["editables>=0.5", "pytest>=8,<10", "ruff>=0.12,<1"]
+
+[tool.hatch.build]
+# Avoid raw non-ASCII workspace paths in .pth files on Python 3.11 for Windows.
+dev-mode-exact = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/board_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
