@@ -45,6 +45,9 @@ Review the sketch, then explicitly authorize `upload_sketch` with the same FQBN
 and sketch path plus the selected port. Call `serial_read` at 9600 baud for
 five seconds to look for `ready`. Opening a serial port can reset some boards.
 
+See [`examples/`](examples/README.md) for ready-to-compile ESP32, Arduino Uno,
+and RP2040 sketches with sample agent prompts.
+
 ## Setup
 
 1. Install [Arduino CLI](https://docs.arduino.cc/arduino-cli/installation/)
@@ -90,6 +93,13 @@ The last command waits for MCP messages. For a client, use the absolute path to
 `.venv/bin/board-mcp` (Windows: `.venv\Scripts\board-mcp.exe`) as the executable
 and pass no arguments. Alternatively use `uv --directory /absolute/path/to/board-mcp run board-mcp`
 with an explicit `BOARD_MCP_ROOT`.
+
+### Registry metadata
+
+This repository includes [`server.json`](server.json) for the official
+[MCP Registry](https://registry.modelcontextprotocol.io/) (`io.github.omercankaplan-bit/board-mcp`,
+PyPI package `board-mcp`), as well as [`glama.json`](glama.json) and a
+[`Dockerfile`](Dockerfile) for containerized stdio inspection.
 
 ### Claude Code
 
