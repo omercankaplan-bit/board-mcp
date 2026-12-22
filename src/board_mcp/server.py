@@ -97,10 +97,19 @@ def upload_sketch(port: str, fqbn: str, sketch_path: str) -> Result:
 
 @mcp.tool()
 def serial_read(
-    port: str, baud: Baud = 9600, duration: Duration = 2, max_bytes: ByteLimit = 4096
+    port: str,
+    baud: Baud = 9600,
+    duration: Duration = 2,
+    max_bytes: ByteLimit = 4096,
+    stop_at_newline: bool = False,
 ) -> Result:
-    """Read UTF-8 text for up to duration seconds or max_bytes, whichever comes first."""
-    return serial_io.transact(port, baud, seconds=duration, max_bytes=max_bytes)
+    """Read UTF-8 up to duration seconds or max_bytes.
+
+    Set stop_at_newline to stop after the first LF, including it.
+    """
+    return serial_io.transact(
+        port, baud, seconds=duration, max_bytes=max_bytes, stop_at_newline=stop_at_newline
+    )
 
 
 @mcp.tool()

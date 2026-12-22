@@ -159,7 +159,7 @@ Restart the client after changing its environment.
 | `create_sketch` | `name`, `code` | Creates `name/name.ino` in the root and refuses overwrites |
 | `compile_sketch` | `fqbn`, `sketch_path` | Success, errors, warnings, memory usage and compiler log |
 | `upload_sketch` | `port`, `fqbn`, `sketch_path` | Rebuilds in a temporary directory and flashes only on success |
-| `serial_read` | `port`, `baud=9600`, `duration=2`, `max_bytes=4096` | UTF-8 text, byte count and whether the byte limit was reached |
+| `serial_read` | `port`, `baud=9600`, `duration=2`, `max_bytes=4096`, `stop_at_newline=false` | UTF-8 text, byte count and whether the byte limit was reached |
 | `serial_write` | `port`, `data`, `baud=9600` | Writes exact UTF-8 text, returns byte count. Include any newline yourself |
 
 Searches return at most 100 matches. Each serial call opens and closes its own
@@ -168,6 +168,10 @@ at the first limit, up to 30 seconds or 65,536 bytes. Writes accept up to
 65,536 bytes. A worker timeout allows five extra seconds for setup and cleanup.
 Invalid incoming UTF-8 is replaced. Use baud rates from 1 to 4,000,000 supported
 by your device.
+
+For a single `Serial.println()` response, set `stop_at_newline=true`. The read
+returns as soon as it receives LF and keeps the line ending (LF or CRLF).
+If the time or byte limit comes first, you get the partial line.
 
 ## Configuration and safety
 

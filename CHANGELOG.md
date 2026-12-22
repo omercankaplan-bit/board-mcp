@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.1 (Unreleased)
+## 0.1.2 (Unreleased)
+
+- Add `stop_at_newline` to `serial_read` so a single line can return before the timeout.
 
 - Add `glama.json` and `Dockerfile` (with `arduino-cli` in `/usr/local/bin`) for Glama and containerized stdio builds.
 - Add `server.json` for the official MCP Registry (`io.github.omercankaplan-bit/board-mcp`).

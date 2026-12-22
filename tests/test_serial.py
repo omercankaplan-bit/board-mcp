@@ -26,11 +26,29 @@ def test_read_byte_cap(device):
     assert device.read.call_count == 2
 
 
-def test_read_deadline(device, monkeypatch):
+@pytest.mark.parametrize(
+    ("stop", "cap", "expected"),
+    [(True, 10, b"ok\r\n"), (True, 2, b"ok"), (False, 6, b"ok\r\n42")],
+)
+def test_read_line(device, stop, cap, expected):
+    from io import BytesIO
+
+    stream = BytesIO(b"ok\r\n42")
+    device.read.side_effect = stream.read
+    assert serial_io._exchange("COM3", 9600, 1, cap, None, stop) == {
+        "text": expected.decode(),
+        "bytes_read": len(expected),
+        "limit_reached": len(expected) == cap,
+    }
+    assert stream.tell() == len(expected)
+
+
+@pytest.mark.parametrize("stop", [True, False])
+def test_read_deadline(device, monkeypatch, stop):
     ticks = iter([0, 0.09, 0.11])
     monkeypatch.setattr(serial_io.time, "monotonic", lambda: next(ticks))
     device.read.return_value = b"\xff"
-    assert serial_io._exchange("COM3", 9600, 0.1, 99, None)["text"] == "\ufffd"
+    assert serial_io._exchange("COM3", 9600, 0.1, 99, None, stop)["text"] == "\ufffd"
     assert device.timeout == pytest.approx(0.01)
 
 
@@ -52,13 +70,14 @@ def test_serial_worker(monkeypatch):
         assert request["baud"] == 115200
         assert not kwargs.get("shell")
         if request["data"] is None:
+            assert request["stop_at_newline"] is True
             assert kwargs["timeout"] == 6
             raise subprocess.TimeoutExpired(args, 6)
         return subprocess.CompletedProcess(args, 0, '{"bytes_written":1}', "")
 
     monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(BoardError, match="timed out"):
-        server.serial_read("COM3", 115200, 1)
+        server.serial_read("COM3", 115200, 1, stop_at_newline=True)
     assert server.serial_write("COM3", "x", 115200)["bytes_written"] == 1
     with pytest.raises(BoardError, match="UTF-8"):
         server.serial_write("COM3", "Ö" * 32769)

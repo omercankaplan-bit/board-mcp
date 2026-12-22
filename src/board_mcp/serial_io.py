@@ -30,14 +30,25 @@ def local_port(port: str) -> str:
 
 
 def transact(
-    port: str, baud: int, *, seconds: float = 0, max_bytes: int = 0, data: str | None = None
+    port: str,
+    baud: int,
+    *,
+    seconds: float = 0,
+    max_bytes: int = 0,
+    data: str | None = None,
+    stop_at_newline: bool = False,
 ) -> Result:
     if not 1 <= baud <= 4000000:
         raise BoardError("Invalid baud rate.")
     if data is None and (not 0 < seconds <= MAX_SECONDS or not 1 <= max_bytes <= MAX_BYTES):
         raise BoardError("Invalid read duration or byte limit.")
     request = dict(
-        port=local_port(port), baud=baud, seconds=seconds, max_bytes=max_bytes, data=data
+        port=local_port(port),
+        baud=baud,
+        seconds=seconds,
+        max_bytes=max_bytes,
+        data=data,
+        stop_at_newline=stop_at_newline,
     )
     if data is not None and not 1 <= len(data.encode()) <= MAX_BYTES:
         raise BoardError(f"Write between 1 and {MAX_BYTES} UTF-8 bytes.")
@@ -60,7 +71,14 @@ def transact(
     return json.loads(result.stdout)
 
 
-def _exchange(port: str, baud: int, seconds: float, max_bytes: int, data: str | None) -> Result:
+def _exchange(
+    port: str,
+    baud: int,
+    seconds: float,
+    max_bytes: int,
+    data: str | None,
+    stop_at_newline: bool = False,
+) -> Result:
     with serial.Serial(port, baud, timeout=0.1, write_timeout=2) as device:
         if data is not None:
             payload = data.encode()
@@ -74,8 +92,13 @@ def _exchange(port: str, baud: int, seconds: float, max_bytes: int, data: str | 
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
-            device.timeout = min(0.1, remaining)
-            buf.extend(device.read(min(4096, max_bytes - len(buf))))
+            timeout = min(0.1, remaining)
+            if device.timeout != timeout:
+                device.timeout = timeout
+            # A larger read could block past the newline and consume the next line.
+            buf.extend(device.read(1 if stop_at_newline else min(4096, max_bytes - len(buf))))
+            if stop_at_newline and buf.endswith(b"\n"):
+                break
         return {
             "text": buf.decode(errors="replace"),
             "bytes_read": len(buf),
